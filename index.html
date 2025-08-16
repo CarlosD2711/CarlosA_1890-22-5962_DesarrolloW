@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Censo El Progreso — Carlos Arriola (1890-22-5962)</title>
+
+  <!-- Bootstrap local (mismo archivo, nuevo look logrado con overrides) -->
+  <link rel="stylesheet" href="bootstrap-5.3.7-dist/css/bootstrap.min.css">
+  <!-- Fuente para un look distinto -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    /* ==================== Theme: Aurora Light ==================== */
+    :root{
+      /* Paleta clara y fresca */
+      --bg:#f5f7fb;          /* fondo general */
+      --ink:#1d2330;         /* texto principal */
+      --muted:#6c7386;       /* texto secundario */
+      --panel:#ffffff;       /* paneles/cards */
+      --line:#e5e9f2;        /* bordes suaves */
+      --brand:#4f46e5;       /* indigo */
+      --brand-2:#06b6d4;     /* cyan */
+      --accent:#16a34a;      /* green */
+      --warn:#f59e0b;        /* amber */
+      --radius: 1rem;
+      --shadow: 0 10px 30px rgba(24, 38, 79, .08);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      font-family:'Inter', system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji";
+      background:radial-gradient(1200px 800px at 10% -10%, #e9f2ff 0%, rgba(233,242,255,0) 60%),
+                 radial-gradient(800px 600px at 110% -20%, #e8fff7 0%, rgba(232,255,247,0) 60%),
+                 var(--bg);
+      color:var(--ink);
+    }
+
+    /* Brand bar con gradiente distinto */
+    .brandbar{ 
+      background:linear-gradient(90deg,var(--brand),var(--brand-2));
+      color:#fff;
+      border-bottom:1px solid rgba(255,255,255,.15);
+    }
+
+    /* Tarjetas tipo glass */
+    .panel{background:var(--panel); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow)}
+
+    /* KPIs con layout nuevo */
+    .kpi{background:linear-gradient(180deg,#ffffff, #fbfcff); border:1px solid var(--line); border-radius:var(--radius); padding:1rem; height:100%; box-shadow:var(--shadow)}
+    .kpi h6{margin:0; font-size:.8rem; color:var(--muted); letter-spacing:.03em; text-transform:uppercase}
+    .kpi .val{font-weight:800; font-size:1.6rem; margin-top:.25rem; color:var(--ink)}
+    .kpi .sub{font-size:.85rem; color:var(--muted)}
+
+    /* Barras */
+    .bar{height:10px; border-radius:999px; background:#ecf0fb; overflow:hidden; border:1px solid var(--line)}
+    .bar>span{display:block; height:100%; background:linear-gradient(90deg,var(--brand) 0%, var(--brand-2) 100%)}
+
+    /* Tabla */
+    .table>:not(caption)>*>*{background:transparent; color:var(--ink); border-color:#e7ebf6}
+    thead th{position:sticky; top:0; background:#f7f9ff; z-index:1}
+
+    /* Controles */
+    .chip{border-radius:999px; padding:.35rem .65rem; border:1px solid rgba(255,255,255,.3); background:rgba(255,255,255,.18); color:#fff}
+    .btn-brand{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+    .btn-brand:hover{filter:brightness(.95)}
+
+    .muted{color:var(--muted)!important}
+
+    /* Divider suave */
+    .divider{height:1px; background:linear-gradient(90deg, transparent, var(--line), transparent)}
+  </style>
+</head>
+<body>
+
+  <!-- Encabezado -->
+  <header class="brandbar text-white">
+    <div class="container py-3">
+      <div class="d-flex flex-column flex-lg-row justify-content-between gap-3 align-items-start align-items-lg-center">
+        <div>
+          <div class="d-flex align-items-center gap-2 mb-1">
+            <span class="chip">Depto 2</span>
+            <span class="chip">El Progreso</span>
+          </div>
+          <h1 class="h3 m-0">Censo — Departamento El Progreso</h1>
+          <small class="opacity-75">Front-End dinámico | <strong>Carlos Arriola</strong> | <strong>1890-22-5962</strong></small>
+        </div>
+
+        <form class="d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center gap-2 w-100 w-sm-auto">
+          <select id="municipio" class="form-select form-select-sm">
+            <option value="999" selected>Resumen Departamental (999)</option>
+            <option value="201">Guastatoya (201)</option>
+            <option value="202">Morazán (202)</option>
+            <option value="203">San Agustín Acasaguastlán (203)</option>
+            <option value="204">San Cristóbal Acasaguastlán (204)</option>
+            <option value="205">El Jícaro (205)</option>
+            <option value="206">Sansare (206)</option>
+            <option value="207">Sanarate (207)</option>
+            <option value="208">San Antonio La Paz (208)</option>
+          </select>
+          <button id="btnCargar" class="btn btn-sm btn-brand" type="button">
+            <span class="me-1" aria-hidden>⟳</span> Cargar datos
+          </button>
+        </form>
+      </div>
+    </div>
+  </header>
+
+  <!-- Mensajes de estado -->
+  <div id="estado" class="container mt-3"></div>
+
+  <!-- KPIs -->
+  <section class="container my-3">
+    <div id="kpis" class="row g-3"></div>
+  </section>
+
+  <!-- Dos columnas: barras + tabla -->
+  <main class="container mb-5">
+    <div class="row g-4">
+      <section class="col-lg-6">
+        <div class="panel p-3 p-md-4">
+          <h2 class="h5 mb-3">Población por sexo</h2>
+          <div id="sexo"></div>
+          <div class="divider my-4"></div>
+          <h2 class="h5 mb-3">Grandes grupos de edad</h2>
+          <div id="edad"></div>
+        </div>
+      </section>
+
+      <section class="col-lg-6">
+        <div class="panel p-3 p-md-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h2 class="h5 m-0">Más indicadores</h2>
+            <small id="marcaTiempo" class="muted"></small>
+          </div>
+          <div class="table-responsive mt-3" style="max-height:520px;overflow:auto">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr class="text-uppercase small">
+                  <th>Indicador</th><th class="text-end">Valor</th><th>Unidad</th>
+                </tr>
+              </thead>
+              <tbody id="tablaIndicadores"><tr><td colspan="3" class="muted">Cargando…</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="text-center py-4" style="border-top:1px solid var(--line)">
+    <small class="muted">Publicado por <strong>Carlos Arriola</strong> — <strong>1890-22-5962</strong> · Fuente: censo2018 (INE)</small>
+  </footer>
+
+  <script src="bootstrap-5.3.7-dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    /* ========= Config ========= */
+    const BASE  = "https://censopoblacion.azurewebsites.net/API/indicadores/2/";
+    const PROXY = "https://cors.isomorphic-git.org/"; // fallback anti-CORS
+
+    const $estado = document.getElementById("estado");
+    const $kpis   = document.getElementById("kpis");
+    const $sexo   = document.getElementById("sexo");
+    const $edad   = document.getElementById("edad");
+    const $tabla  = document.getElementById("tablaIndicadores");
+    const $sel    = document.getElementById("municipio");
+    const $btn    = document.getElementById("btnCargar");
+    const $marca  = document.getElementById("marcaTiempo");
+
+    // ---- Helpers UI ----
+    const ui = {
+      msg: (cls,txt)=> $estado.innerHTML =
+        `<div class="alert ${cls} py-2">${txt}</div>`,
+      spin: ()=> ui.msg("alert-light border d-flex align-items-center gap-2",
+        `<span class="spinner-border spinner-border-sm"></span> Cargando datos…`),
+      ok:  t => ui.msg("alert-success py-2", t),
+      err: t => ui.msg("alert-danger py-2", t)
+    };
+
+    // Convertir a número seguro (acepta null/strings) y formatear
+    const num = (v) => {
+      if (v == null) return 0;
+      const s = String(v).replaceAll(',', '').trim();
+      const n = Number(s);
+      return Number.isFinite(n) ? n : 0;
+    };
+    const fmt = (v) => num(v).toLocaleString();
+
+    // Porcentaje seguro para barras
+    const pct = (n,total)=>{
+      const t = num(total), v = num(n);
+      return t ? Math.min(100, Math.max(0, (v*100)/t)) : 0;
+    };
+
+    // ---- Componentes ----
+    const kpi = (label, val, sub="") => `
+      <div class="col-6 col-md-3">
+        <div class="kpi">
+          <h6>${label}</h6>
+          <div class="val">${val ?? "—"}</div>
+          ${sub ? `<div class="sub">${sub}</div>` : ""}
+        </div>
+      </div>`;
+
+    const bar = (label, value, total) => `
+      <div class="mb-3">
+        <div class="d-flex justify-content-between">
+          <span class="small">${label}</span>
+          <span class="small fw-semibold">${fmt(value)}</span>
+        </div>
+        <div class="bar mt-1"><span style="width:${Math.round(pct(value,total))}%"></span></div>
+      </div>`;
+
+    // ---- Fetch con fallback anti-CORS ----
+    async function getJson(url){
+      try{
+        const r = await fetch(url);
+        if(!r.ok) throw new Error("HTTP "+r.status);
+        return await r.json();
+      }catch(e){
+        const r2 = await fetch(PROXY + url);
+        if(!r2.ok) throw new Error("HTTP "+r2.status);
+        return await r2.json();
+      }
+    }
+
+    // ---- Render con JSON de la API ----
+    function render(raw){
+      const data = (typeof raw === "string") ? JSON.parse(raw) : raw;
+
+      // Timestamp de render
+      const now = new Date();
+      $marca.textContent = `Actualizado: ${now.toLocaleString()}`;
+
+      // KPIs principales
+      $kpis.innerHTML = [
+        kpi("Población total", fmt(data.pob_total)),
+        kpi("Hombres",        fmt(data.total_sexo_hombre), `${num(data.porc_sexo_hombre)?.toFixed?.(2) ?? data.porc_sexo_hombre}%`),
+        kpi("Mujeres",        fmt(data.total_sexo_mujeres), `${num(data.porc_sexo_mujeres)?.toFixed?.(2) ?? data.porc_sexo_mujeres}%`),
+        kpi("Viviendas",      fmt(data.viviendas_part))
+      ].join("");
+
+      // Barras por sexo
+      const hombres = num(data.total_sexo_hombre);
+      const mujeres = num(data.total_sexo_mujeres);
+      const totalSexo = hombres + mujeres;
+      $sexo.innerHTML = [
+        bar("Hombres", hombres, totalSexo),
+        bar("Mujeres", mujeres, totalSexo)
+      ].join("");
+
+      // Barras por grandes grupos de edad
+      const e014  = num(data.pob_edad_014);
+      const e1564 = num(data.pob_edad_1564);
+      const e65   = num(data.pob_edad_65);
+      const totalEdad = e014 + e1564 + e65;
+      $edad.innerHTML = [
+        bar("0-14 años",  e014,  totalEdad),
+        bar("15-64 años", e1564, totalEdad),
+        bar("65+ años",   e65,   totalEdad)
+      ].join("");
+
+      // Tabla de indicadores
+      const filas = [
+        ["Índice masculinidad",        num(data.indice_masculinidad),           ""],
+        ["Alfabetismo",                 num(data.alfabetismo),                   "%"],
+        ["Promedio de hijos por mujer", num(data.prom_hijos_mujer),              ""],
+        ["Edad promedio",               num(data.edad_promedio),                 "años"],
+        ["Índice de dependencia",       num(data.indice_dependencia),            ""],
+        ["Años prom. de estudio",       num(data.anios_prom_estudio),            "años"],
+        ["Hogares",                      num(data.total_hogares),                 ""],
+        ["Personas por hogar",           num(data.prom_personas_hogar),           ""],
+        ["Sector urbano",                num(data.total_sector_urbano),           ""],
+        ["Sector rural",                 num(data.total_sector_rural),            ""],
+        ["Pueblo ladino",                num(data.pob_pueblo_ladino),             ""],
+        ["Pueblo maya",                  num(data.pob_pueblo_maya),               ""],
+        ["Extranjero",                   num(data.pob_pueblo_extranjero),         ""]
+      ];
+      $tabla.innerHTML = filas.map(([ind, val, uni])=>`
+        <tr><td>${ind}</td><td class="text-end">${fmt(val)}</td><td>${uni}</td></tr>
+      `).join("");
+
+      ui.ok("Datos cargados correctamente.");
+    }
+
+    // ---- Flujo principal ----
+    async function cargar(){
+      ui.spin();
+      $btn.disabled = true; $btn.style.opacity = .8; $btn.innerHTML = '<span class="spinner-border spinner-border-sm me-1"></span> Cargando';
+      const codigo = $sel.value; // 999 = resumen dep.
+      const url = BASE + encodeURIComponent(codigo);
+      try{
+        const raw = await getJson(url);
+        render(raw);
+      }catch(err){
+        console.error(err);
+        ui.err("No se pudieron cargar los datos (ver consola).");
+        $kpis.innerHTML = $sexo.innerHTML = $edad.innerHTML = "";
+        $tabla.innerHTML = `<tr><td colspan="3" class="muted">—</td></tr>`;
+      }finally{
+        $btn.disabled = false; $btn.style.opacity = 1; $btn.innerHTML = '<span class="me-1" aria-hidden>⟳</span> Cargar datos';
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", cargar);
+    $btn.addEventListener("click", cargar);
+  </script>
+</body>
+</html>
